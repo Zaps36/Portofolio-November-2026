@@ -21,9 +21,8 @@ Room colors are in `src/theme/palettes.js`.
 
 ## Deploy to GitHub Pages
 
-1. Push to `main`.
-2. In the repo, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. `.github/workflows/deploy.yml` builds and publishes `dist/` on every push to `main`.
+1. In the repo, open **Settings → Pages** and set **Source** to **Deploy from a branch**, branch **`gh-pages`**, folder **`/ (root)`**.
+2. Push to `main`. `.github/workflows/deploy.yml` builds the site and publishes `dist/` to the `gh-pages` branch.
 
 `vite.config.js` uses `base: './'`, so the site works at `https://<user>.github.io/<repo>/` without changes.
 

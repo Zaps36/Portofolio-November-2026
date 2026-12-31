@@ -1,9 +1,12 @@
 /**
  * Room palettes: warm, matte, editorial. Keyed by room id from portfolioData.js.
- * bg/paper/ink/accent also drive the HUD colors through CSS variables.
+ * stage/fg/panelHud/line/pop/mega drive the billboard backdrop and HUD via CSS variables;
+ * the remaining keys color the isometric SVG rooms.
  */
 export const palettes = {
   study: {
+    // billboard stage
+    stage: '#BC6C25', fg: '#FFF1DE', panelHud: '#FFF1DE', line: '#1E1611', pop: '#F2C14E', mega: '#A85E1E',
     bg: '#FAF6F0',
     panel: '#FFFCF7',
     ink: '#2B2118',
@@ -22,6 +25,8 @@ export const palettes = {
     soft: '#E9C9A6',
   },
   lab: {
+    // billboard stage
+    stage: '#3D5A80', fg: '#F4F7F6', panelHud: '#F4F7F6', line: '#0F1824', pop: '#B5D6C7', mega: '#34506F',
     bg: '#F4F7F6',
     panel: '#FBFCFC',
     ink: '#1F2A36',
@@ -40,6 +45,8 @@ export const palettes = {
     soft: '#84A59D',
   },
   gallery: {
+    // billboard stage
+    stage: '#D4AF37', fg: '#22223B', panelHud: '#FFF8E6', line: '#22223B', pop: '#F2E9E4', mega: '#C49F2B',
     bg: '#F2E9E4',
     panel: '#FBF6F3',
     ink: '#22223B',
@@ -59,6 +66,8 @@ export const palettes = {
     brass: '#D4AF37',
   },
   lounge: {
+    // billboard stage
+    stage: '#E07A5F', fg: '#1D3557', panelHud: '#EDF6F9', line: '#1D3557', pop: '#F6D186', mega: '#CF6A50',
     bg: '#EDF6F9',
     panel: '#F8FBFC',
     ink: '#1D3557',

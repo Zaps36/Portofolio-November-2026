@@ -14,6 +14,7 @@ import Room4Lounge from './components/isometric/Room4Lounge';
 import HUD from './components/hud/HUD';
 import InfoDrawer from './components/hud/InfoDrawer';
 import QuickCV from './components/hud/QuickCV';
+import BillboardBackdrop from './components/hud/BillboardBackdrop';
 
 const ROOM_COMPONENTS = {
   study: Room1Study,
@@ -22,7 +23,7 @@ const ROOM_COMPONENTS = {
   lounge: Room4Lounge,
 };
 
-const DRAWER_W = 460;
+const DRAWER_W = 520;
 
 /**
  * App state machine
@@ -140,9 +141,12 @@ export default function App() {
   if (status && isRoomOpen(currentRoom + 1)) status.done = status.needed;
 
   const cssVars = {
-    '--ink': rgbTriplet(palette.ink),
-    '--paper': rgbTriplet(palette.panel),
-    '--accent': rgbTriplet(palette.accent),
+    '--stage': rgbTriplet(palette.stage),
+    '--fg': rgbTriplet(palette.fg),
+    '--panel': rgbTriplet(palette.panelHud),
+    '--line': rgbTriplet(palette.line),
+    '--pop': rgbTriplet(palette.pop),
+    '--mega': rgbTriplet(palette.mega),
   };
 
   const RoomComponent = ROOM_COMPONENTS[room.id];
@@ -150,15 +154,17 @@ export default function App() {
 
   return (
     <motion.div
-      className="app-root relative h-[100dvh] w-full overflow-hidden font-sans text-ink"
+      className="app-root relative h-[100dvh] w-full overflow-hidden font-sans text-fg"
       style={cssVars}
       initial={false}
-      animate={{ backgroundColor: palette.bg }}
+      animate={{ backgroundColor: palette.stage }}
       transition={{ duration: 0.9, ease: 'easeInOut' }}
     >
+      <BillboardBackdrop room={room} />
+
       {/* stage */}
       <motion.main
-        className="no-print absolute bottom-0 left-0 top-0 flex items-center justify-center px-2 pb-28 pt-44 sm:px-6 sm:pb-20 sm:pt-24"
+        className="no-print absolute bottom-0 left-0 top-0 flex items-center justify-center px-2 pb-36 pt-52 sm:px-6 sm:pb-32 sm:pt-20"
         initial={false}
         animate={{ right: drawerOpen && !isMobile ? DRAWER_W : 0 }}
         transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
@@ -224,12 +230,12 @@ export default function App() {
       <AnimatePresence>
         {!progress.seenIntro && mode === 'explore' && (
           <motion.div
-            className="no-print pointer-events-none fixed inset-x-0 bottom-28 z-30 flex justify-center px-4 sm:bottom-24"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
+            className={`no-print pointer-events-none fixed inset-x-0 bottom-36 z-30 flex justify-center px-4 sm:bottom-32 ${drawerOpen && !isMobile ? 'md:right-[520px]' : ''}`}
+            initial={{ opacity: 0, y: 8, rotate: 0 }}
+            animate={{ opacity: 1, y: 0, rotate: -1.5 }}
             exit={{ opacity: 0, y: 8 }}
           >
-            <p className="max-w-md border-l-2 border-ink bg-paper px-4 py-2.5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.1em]">
+            <p className="hard-shadow max-w-md border-[3px] border-line bg-pop px-4 py-2.5 text-center font-mono text-[11px] font-bold uppercase leading-relaxed tracking-[0.1em] text-line">
               Click the floor to walk · Objects with a pulsing ring hold memories
             </p>
           </motion.div>
@@ -243,13 +249,13 @@ export default function App() {
             key={toast.id}
             role="status"
             aria-live="polite"
-            className="no-print pointer-events-none fixed inset-x-0 bottom-28 z-40 flex justify-center px-4 sm:bottom-24"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            transition={{ duration: 0.25 }}
+            className={`no-print pointer-events-none fixed inset-x-0 bottom-36 z-40 flex justify-center px-4 sm:bottom-32 ${drawerOpen && !isMobile ? 'md:right-[520px]' : ''}`}
+            initial={{ opacity: 0, scale: 1.8, rotate: -14 }}
+            animate={{ opacity: 1, scale: 1, rotate: -3 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 18 }}
           >
-            <p className="bg-ink px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-paper">{toast.message}</p>
+            <p className="hard-shadow max-w-[92vw] border-[3px] border-line bg-pop px-5 py-2.5 text-center font-display text-[22px] uppercase leading-none tracking-wide text-line sm:text-[28px]">{toast.message}</p>
           </motion.div>
         )}
       </AnimatePresence>

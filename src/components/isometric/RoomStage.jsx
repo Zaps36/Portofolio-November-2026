@@ -236,7 +236,7 @@ export default function RoomStage({
 
       {foreground && <g pointerEvents="none">{foreground}</g>}
 
-      <AnimatePresence>{label && <Label key={label.text} {...label} ink={p.ink} paper={p.panel} />}</AnimatePresence>
+      <AnimatePresence>{label && <Label key={label.text} {...label} ink="#14110F" paper={p.pop ?? '#F2C14E'} />}</AnimatePresence>
     </svg>
   );
 }
@@ -282,8 +282,8 @@ function Ring({ at, color, ink, done, active }) {
 function Label({ at, text, sub, ink, paper }) {
   const [x, y] = iso(at[0], at[1], at[2]);
   const title = text.toUpperCase();
-  const w = Math.max(title.length * 5.5, sub.length * 4.3) + 18;
-  const h = 27;
+  const w = Math.max(title.length * 6.4, sub.length * 4.3) + 20;
+  const h = 30;
   const left = Math.min(Math.max(x - w / 2, 6), 594 - w);
   const top = Math.max(y - h - 10, 4);
   return (
@@ -294,13 +294,14 @@ function Label({ at, text, sub, ink, paper }) {
       exit={{ opacity: 0, y: 4 }}
       transition={{ duration: 0.16 }}
     >
-      <line x1={x} y1={top + h} x2={x} y2={y} stroke={ink} strokeWidth="0.8" />
-      <rect x={left} y={top} width={w} height={h} fill={paper} stroke={ink} strokeWidth="1" />
-      <rect x={left} y={top} width="3" height={h} fill={ink} />
-      <text x={left + 10} y={top + 11.5} fontFamily={MONO} fontSize="8.6" fontWeight="700" fill={ink} letterSpacing="0.6">
+      <line x1={x} y1={top + h} x2={x} y2={y} stroke={ink} strokeWidth="1.6" />
+      <circle cx={x} cy={y} r="2.2" fill={ink} />
+      <rect x={left + 3} y={top + 3} width={w} height={h} fill={ink} />
+      <rect x={left} y={top} width={w} height={h} fill={paper} stroke={ink} strokeWidth="2" />
+      <text x={left + 9} y={top + 14} fontFamily="Anton, Impact, sans-serif" fontSize="12" fill={ink} letterSpacing="0.6">
         {title}
       </text>
-      <text x={left + 10} y={top + 21.5} fontFamily={MONO} fontSize="6.6" fill={ink} opacity="0.65">
+      <text x={left + 9} y={top + 24.5} fontFamily={MONO} fontSize="6.6" fontWeight="700" fill={ink} opacity="0.8">
         {sub}
       </text>
     </motion.g>
