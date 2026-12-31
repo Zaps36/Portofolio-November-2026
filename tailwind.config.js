@@ -6,12 +6,16 @@ export default {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        display: ['Anton', 'Impact', '"Arial Narrow"', 'sans-serif'],
       },
       colors: {
-        // Room-aware colors, driven by CSS variables set in App.jsx.
-        ink: 'rgb(var(--ink) / <alpha-value>)',
-        paper: 'rgb(var(--paper) / <alpha-value>)',
-        accent: 'rgb(var(--accent) / <alpha-value>)',
+        // Room-aware billboard colors, driven by CSS variables set in App.jsx.
+        stage: 'rgb(var(--stage) / <alpha-value>)',
+        fg: 'rgb(var(--fg) / <alpha-value>)',
+        panel: 'rgb(var(--panel) / <alpha-value>)',
+        line: 'rgb(var(--line) / <alpha-value>)',
+        pop: 'rgb(var(--pop) / <alpha-value>)',
+        mega: 'rgb(var(--mega) / <alpha-value>)',
       },
     },
   },

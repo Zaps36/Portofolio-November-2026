@@ -1,5 +1,5 @@
-/* Google Fonts: Plus Jakarta Sans (headings/body) + JetBrains Mono (metadata). */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+/* Google Fonts: Plus Jakarta Sans (body), JetBrains Mono (metadata), Anton (billboard display). */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -13,15 +13,56 @@
   }
   body {
     margin: 0;
-    background: #faf6f0;
+    background: #bc6c25;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overscroll-behavior: none;
   }
   ::selection {
-    background: rgb(var(--accent, 188 108 37) / 0.25);
+    background: rgb(var(--pop, 242 193 78) / 0.6);
   }
+}
+
+/* ------------------------------- billboard -------------------------------- */
+.halftone {
+  background-image: radial-gradient(rgb(var(--line) / 0.18) 1.1px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+.halftone-light {
+  background-image: radial-gradient(rgb(255 255 255 / 0.14) 1.1px, transparent 1.5px);
+  background-size: 9px 9px;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 32s linear infinite;
+}
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px rgb(var(--line) / 0.4);
+}
+/* chunky "printed poster" button: hard offset shadow that presses in */
+.poster-btn {
+  box-shadow: 4px 4px 0 0 rgb(var(--line));
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.poster-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 0 rgb(var(--line));
+}
+.poster-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 0 rgb(var(--line));
+}
+.hard-shadow {
+  box-shadow: 6px 6px 0 0 rgb(var(--line));
+}
+.perforated {
+  background-image: radial-gradient(circle at 0 50%, transparent 5px, currentColor 5.5px);
+  background-size: 100% 14px;
 }
 
 /* ---------------------------- isometric stage ---------------------------- */
@@ -41,11 +82,14 @@
   outline: none;
 }
 .iso-object:focus-visible {
-  outline: 2px dashed rgb(var(--ink));
+  outline: 2px dashed rgb(var(--line));
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
   *,
   *::before,
   *::after {

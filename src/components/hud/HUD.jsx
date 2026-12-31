@@ -2,8 +2,9 @@ import { motion } from 'framer-motion';
 import { pad2 } from '../../lib/progress';
 
 /**
- * Minimal HUD overlay: progress (top-left), Quick CV toggle (top-right),
- * room navigator + toggles (bottom). Pure typography on the room background.
+ * Billboard HUD: poster block with the memory counter (top-left), a sticker
+ * Quick CV button (top-right), chunky room tabs + toggles and a running
+ * ticker tape (bottom).
  */
 export default function HUD({
   profile,
@@ -22,74 +23,136 @@ export default function HUD({
   onReset,
 }) {
   const room = rooms[currentRoom];
-  const pct = total ? (inspectedCount / total) * 100 : 0;
+  const unlockedDone = unlockStatus && unlockStatus.done >= unlockStatus.needed;
+
+  const tickerItems = [
+    profile.name,
+    profile.role,
+    `Memories ${pad2(inspectedCount)}/${pad2(total)}`,
+    `Now showing: ${room.name}`,
+    room.chapter,
+    unlockStatus ? (unlockedDone ? 'Next room open' : unlockStatus.hint) : 'Final stop: say hello',
+    profile.location,
+  ];
 
   return (
-    <div className="no-print pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-3 text-ink sm:p-5">
+    <div className="no-print pointer-events-none fixed inset-0 z-30 flex flex-col justify-between">
       {/* top row */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="pointer-events-auto w-[min(19rem,58vw)]">
-          <p className="truncate font-sans text-[13px] font-bold tracking-tight sm:text-sm">{profile.name}</p>
-          <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.12em] text-ink/60">{profile.role}</p>
-          <p className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.14em] sm:text-[11px]">
-            Memories unlocked: <span className="font-bold tabular-nums">{pad2(inspectedCount)} / {pad2(total)}</span>
-          </p>
-          <div className="mt-1.5 h-[2px] w-full bg-ink/15" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={inspectedCount}>
-            <motion.div className="h-full bg-ink" initial={false} animate={{ width: `${pct}%` }} transition={{ duration: 0.6, ease: 'easeOut' }} />
+      <div className="flex items-start justify-between gap-3 p-3 sm:p-5">
+        <motion.div
+          key={room.id}
+          className="hard-shadow pointer-events-auto relative w-[min(20rem,60vw)] border-[3px] border-line bg-panel text-line md:-rotate-[1.5deg]"
+          initial={{ y: -12, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="flex items-center justify-between bg-line px-3 py-1">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-pop">Now showing</span>
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-panel">Room {room.number}</span>
           </div>
-          <div className="mt-3 border-l-2 border-ink pl-2.5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/60">
-              Room {room.number} · {room.chapter}
-            </p>
-            <p className="text-[15px] font-semibold leading-tight tracking-tight sm:text-lg">{room.name}</p>
+          <div className="px-3 pb-3 pt-2 sm:px-4">
+            <p className="truncate font-display text-[22px] uppercase leading-none tracking-wide sm:text-[26px]">{profile.name}</p>
+            <p className="mt-1 truncate font-mono text-[9.5px] uppercase tracking-[0.14em] opacity-70">{profile.role}</p>
+
+            <div className="mt-3 flex items-end gap-2">
+              <span className="font-display text-[44px] leading-[0.8] sm:text-[52px]">{pad2(inspectedCount)}</span>
+              <span className="pb-0.5 font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.12em]">
+                / {pad2(total)}
+                <br />
+                Memories unlocked
+              </span>
+            </div>
+            <div className="mt-2 grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={inspectedCount}>
+              {Array.from({ length: total }, (_, i) => (
+                <motion.span
+                  key={i}
+                  className="h-2.5 border-2 border-line"
+                  initial={false}
+                  animate={{ backgroundColor: i < inspectedCount ? 'rgb(var(--line))' : 'rgba(0,0,0,0)' }}
+                  transition={{ duration: 0.3, delay: i * 0.02 }}
+                />
+              ))}
+            </div>
+
+            <p className="mt-3 hidden font-display text-[18px] uppercase leading-none tracking-wide sm:block">{room.name}</p>
             {unlockStatus && (
-              <p className="mt-1 hidden font-mono text-[10px] uppercase tracking-[0.1em] text-ink/70 sm:block">
-                {unlockStatus.done >= unlockStatus.needed ? '✓ Path to next room is open' : `${unlockStatus.hint} · ${unlockStatus.done}/${unlockStatus.needed}`}
+              <p className="mt-1.5 hidden font-mono text-[10px] font-bold uppercase tracking-[0.08em] sm:block">
+                {unlockedDone ? (
+                  <span className="bg-line px-1.5 py-0.5 text-pop">Path open — walk to the exit</span>
+                ) : (
+                  <span>
+                    {unlockStatus.hint} · {unlockStatus.done}/{unlockStatus.needed}
+                  </span>
+                )}
               </p>
             )}
           </div>
-        </div>
+        </motion.div>
 
         <button
           type="button"
           onClick={onOpenCV}
-          className="pointer-events-auto group flex flex-col items-end border-[1.5px] border-ink bg-paper px-3 py-2 text-right transition-colors hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-4 sm:py-2.5"
+          className="poster-btn pointer-events-auto flex rotate-[2deg] flex-col items-end border-[3px] border-line bg-pop px-3 py-2 text-right text-line hover:rotate-0 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-line sm:px-5 sm:py-3"
         >
-          <span className="text-[13px] font-bold leading-none tracking-tight sm:text-sm">Quick CV View</span>
-          <span className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.16em] opacity-70">Mode Ringkas →</span>
+          <span className="font-display text-[20px] uppercase leading-none tracking-wide sm:text-[26px]">Quick CV</span>
+          <span className="mt-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em]">Mode ringkas →</span>
         </button>
       </div>
 
-      {/* bottom row */}
-      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <nav aria-label="Rooms" className="pointer-events-auto -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
-          {rooms.map((r, i) => {
-            const open = isRoomOpen(i);
-            const active = i === currentRoom;
-            return (
-              <button
-                key={r.id}
-                type="button"
-                disabled={!open}
-                onClick={() => onSelectRoom(i)}
-                aria-current={active ? 'true' : undefined}
-                className={`shrink-0 rounded-full border-[1.5px] px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors sm:text-[11px] ${
-                  active ? 'border-ink bg-ink text-paper' : open ? 'border-ink bg-paper hover:bg-ink/10' : 'cursor-not-allowed border-ink/30 bg-transparent text-ink/40'
-                }`}
-              >
-                {r.number}. {r.short}
-                {!open && <span aria-label="locked"> ◦ locked</span>}
-              </button>
-            );
-          })}
-        </nav>
+      {/* bottom */}
+      <div>
+        <div className="flex flex-col items-stretch gap-2 px-3 pb-2 sm:flex-row sm:items-end sm:justify-between sm:px-5">
+          <nav aria-label="Rooms" className="pointer-events-auto -mx-1 flex gap-2 overflow-x-auto px-1 pb-1.5 pt-1">
+            {rooms.map((r, i) => {
+              const open = isRoomOpen(i);
+              const active = i === currentRoom;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  disabled={!open}
+                  onClick={() => onSelectRoom(i)}
+                  aria-current={active ? 'true' : undefined}
+                  className={`shrink-0 border-[3px] px-3 py-1.5 text-left transition-colors ${
+                    active
+                      ? 'border-line bg-line text-pop'
+                      : open
+                        ? 'poster-btn border-line bg-panel text-line'
+                        : 'cursor-not-allowed border-dashed border-line/45 bg-transparent text-line/50'
+                  }`}
+                >
+                  <span className="block font-mono text-[9px] font-bold tracking-[0.18em]">{open ? r.number : `${r.number} · LOCKED`}</span>
+                  <span className="block font-display text-[16px] uppercase leading-none tracking-wide sm:text-[18px]">{r.short}</span>
+                </button>
+              );
+            })}
+          </nav>
 
-        <div className="pointer-events-auto flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink/75 sm:gap-4 sm:text-[10.5px]">
-          <Toggle label="Unlock all" checked={unlockAll} onChange={onToggleUnlockAll} />
-          <Toggle label={sound ? 'Sound on' : 'Sound off'} checked={sound} onChange={onToggleSound} />
-          <button type="button" onClick={onReset} className="underline-offset-4 hover:text-ink hover:underline">
-            Reset
-          </button>
+          <div className="pointer-events-auto flex items-center gap-2 self-start border-[3px] border-line bg-panel px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-line sm:self-auto">
+            <Toggle label="Unlock all" checked={unlockAll} onChange={onToggleUnlockAll} />
+            <span className="h-4 w-[2px] bg-line/30" aria-hidden="true" />
+            <Toggle label={sound ? 'Sound on' : 'Sound off'} checked={sound} onChange={onToggleSound} />
+            <span className="h-4 w-[2px] bg-line/30" aria-hidden="true" />
+            <button type="button" onClick={onReset} className="underline-offset-4 hover:underline">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {/* ticker tape */}
+        <div className="overflow-hidden border-t-[3px] border-line bg-line py-1.5" aria-hidden="true">
+          <div className="marquee flex w-max whitespace-nowrap">
+            {[0, 1].map((copy) => (
+              <span key={copy} className="flex">
+                {[...tickerItems, ...tickerItems].map((t, i) => (
+                  <span key={`${copy}-${i}`} className="flex items-center font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-pop">
+                    <span className="px-4">{t}</span>
+                    <span className="text-panel">●</span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -98,9 +161,9 @@ export default function HUD({
 
 function Toggle({ label, checked, onChange }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} onClick={onChange} className="flex items-center gap-1.5 hover:text-ink">
-      <span className={`relative inline-block h-3 w-6 rounded-full border border-ink transition-colors ${checked ? 'bg-ink' : 'bg-transparent'}`}>
-        <span className={`absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full transition-all ${checked ? 'left-[13px] bg-paper' : 'left-[1px] bg-ink'}`} />
+    <button type="button" role="switch" aria-checked={checked} onClick={onChange} className="flex items-center gap-1.5">
+      <span className={`relative inline-block h-4 w-7 border-2 border-line transition-colors ${checked ? 'bg-line' : 'bg-transparent'}`}>
+        <span className={`absolute top-1/2 h-2 w-2 -translate-y-1/2 transition-all ${checked ? 'left-[14px] bg-pop' : 'left-[2px] bg-line'}`} />
       </span>
       {label}
     </button>
