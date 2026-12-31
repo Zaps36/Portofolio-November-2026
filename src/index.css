@@ -1,0 +1,94 @@
+/* Google Fonts: Plus Jakarta Sans (headings/body) + JetBrains Mono (metadata). */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: #faf6f0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+  }
+  ::selection {
+    background: rgb(var(--accent, 188 108 37) / 0.25);
+  }
+}
+
+/* ---------------------------- isometric stage ---------------------------- */
+.iso-stage {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.iso-tile {
+  cursor: pointer;
+  transition: fill 120ms ease;
+}
+.iso-tile:hover {
+  fill: var(--tile-hover);
+}
+.iso-object {
+  cursor: pointer;
+  outline: none;
+}
+.iso-object:focus-visible {
+  outline: 2px dashed rgb(var(--ink));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------- printing -------------------------------- */
+@media print {
+  @page {
+    margin: 14mm 14mm 16mm;
+  }
+  html,
+  body,
+  #root,
+  .app-root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    position: static !important;
+    overflow: visible !important;
+    transform: none !important;
+    opacity: 1 !important;
+    background: #fff !important;
+  }
+  .cv-sheet {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .cv-chapter {
+    margin-top: 1.4rem !important;
+  }
+  .cv-entry,
+  .cv-block h3 {
+    break-inside: avoid;
+  }
+  a {
+    text-decoration: none !important;
+  }
+}
